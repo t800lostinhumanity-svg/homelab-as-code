@@ -18,4 +18,4 @@
 
     - name: Show the score
       ansible.builtin.debug:
-        msg: "{{ lhc.stdout_lines | last }}"
+        msg: "{{ lhc.stdout_lines | select('search', 'Score') | first }}"
