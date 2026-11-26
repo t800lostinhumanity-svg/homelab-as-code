@@ -2,7 +2,7 @@
   ansible.builtin.assert:
     that:
       - "'AAAA...' not in admin_ssh_pubkey"
-    fail_msg: "Set admin_ssh_pubkey in group_vars/all.yml first, or you would lock yourself out."
+    fail_msg: "Set admin_ssh_pubkey in playbooks/group_vars/all.yml first, or you would lock yourself out."
 
 - name: Install security packages
   ansible.builtin.apt:

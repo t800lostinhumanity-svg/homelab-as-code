@@ -24,7 +24,7 @@ Playbooks: `playbooks/site.yml` (apply everything) and `playbooks/verify.yml` (r
 git clone https://github.com/t800lostinhumanity-svg/homelab-as-code
 cd homelab-as-code
 cp inventory/hosts.ini.example inventory/hosts.ini   # your servers
-# edit group_vars/all.yml: admin public key, management network, open ports
+# edit playbooks/group_vars/all.yml: admin public key, management network, open ports
 
 ansible-playbook playbooks/site.yml --check --diff   # dry run first
 ansible-playbook playbooks/site.yml                  # apply
