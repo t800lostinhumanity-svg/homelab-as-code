@@ -1,0 +1,1 @@
+common_packages: [vim, curl, git, htop, ca-certificates, unattended-upgrades, apt-listchanges, chrony]

@@ -1,0 +1,3 @@
+log_collector_sentinel_repo: https://github.com/t800lostinhumanity-svg/log-sentinel.git
+log_collector_sentinel_dir: /opt/log-sentinel
+log_collector_sentinel_reports: /var/log/log-sentinel

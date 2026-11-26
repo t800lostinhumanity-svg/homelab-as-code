@@ -1,0 +1,13 @@
+# Base configuration and hardening of every Linux server in the lab
+- name: Linux servers - base and hardening
+  hosts: linux_servers
+  become: true
+  roles:
+    - common
+    - hardening
+
+- name: Log collector - pfSense logs and Log Sentinel
+  hosts: log_collector
+  become: true
+  roles:
+    - log_collector

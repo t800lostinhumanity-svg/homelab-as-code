@@ -1,0 +1,26 @@
+#!/usr/sbin/nft -f
+# Managed by Ansible (homelab-as-code)
+flush ruleset
+
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    iif "lo" accept
+    ct state established,related accept
+    ct state invalid drop
+    ip protocol icmp icmp type { echo-request, destination-unreachable, time-exceeded } accept
+    ip saddr {{ management_network }} tcp dport {{ ssh_port }} accept
+{% for port in extra_open_ports %}
+    tcp dport {{ port }} accept
+{% endfor %}
+{% if 'log_collector' in group_names %}
+    ip saddr { {{ lab_networks | join(', ') }} } udp dport 514 accept
+{% endif %}
+  }
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+  }
+  chain output {
+    type filter hook output priority 0; policy accept;
+  }
+}

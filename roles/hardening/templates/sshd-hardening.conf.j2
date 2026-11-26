@@ -1,0 +1,11 @@
+# Managed by Ansible (homelab-as-code) - checked by linux-hardening-check
+Port {{ ssh_port }}
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+X11Forwarding no
+MaxAuthTries 3
+LoginGraceTime 30
+AllowUsers {{ admin_user }}

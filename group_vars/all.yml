@@ -1,0 +1,8 @@
+# Lab-wide settings. Secrets (passwords) never go here: use ansible-vault.
+admin_user: admin
+admin_ssh_pubkey: "ssh-ed25519 AAAA... admin@lab"   # replace with your public key
+timezone: Europe/Paris
+lab_networks: [10.0.10.0/24, 10.0.20.0/24, 10.0.30.0/24]
+management_network: 10.0.30.0/24          # only this network may reach SSH
+ssh_port: 22
+extra_open_ports: []                      # e.g. [80, 443, 10050]

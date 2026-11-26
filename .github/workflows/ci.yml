@@ -1,0 +1,25 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install ansible-core ansible-lint
+      - run: ansible-lint playbooks/ roles/
+      - run: ansible-playbook -i ci/hosts.ini playbooks/site.yml --syntax-check
+  apply-and-verify:
+    # End-to-end test: harden the GitHub runner (a throwaway Ubuntu VM),
+    # then audit it with linux-hardening-check.
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install ansible-core
+      - name: Apply the roles to the runner
+        run: >
+          sudo -E env "PATH=$PATH" ansible-playbook -i ci/hosts.ini playbooks/site.yml
+          -e admin_user=labadmin -e "admin_ssh_pubkey='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC1test ci@runner'"
+          -e management_network=10.0.30.0/24
+      - name: Audit the result (the runner keeps sudo NOPASSWD, so the bar is 75 here)
+        run: sudo -E env "PATH=$PATH" ansible-playbook -i ci/hosts.ini playbooks/verify.yml -e lhc_min_score=75

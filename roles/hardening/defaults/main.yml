@@ -1,0 +1,1 @@
+hardening_packages: [nftables, fail2ban, auditd]

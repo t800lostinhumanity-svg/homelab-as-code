@@ -1,0 +1,64 @@
+- name: Refuse to lock SSH passwords without a real admin key
+  ansible.builtin.assert:
+    that:
+      - "'AAAA...' not in admin_ssh_pubkey"
+    fail_msg: "Set admin_ssh_pubkey in group_vars/all.yml first, or you would lock yourself out."
+
+- name: Install security packages
+  ansible.builtin.apt:
+    name: "{{ hardening_packages }}"
+    state: present
+
+- name: SSH hardening (drop-in file)
+  ansible.builtin.template:
+    src: sshd-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    mode: "0644"
+  notify: Check and reload sshd
+
+- name: Kernel hardening parameters
+  ansible.builtin.template:
+    src: sysctl-hardening.conf.j2
+    dest: /etc/sysctl.d/90-hardening.conf
+    mode: "0644"
+  notify: Apply sysctl
+
+- name: Firewall rules (nftables, default deny in input)
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    mode: "0600"
+    validate: nft -c -f %s
+  notify: Reload nftables
+
+- name: Enable nftables at boot
+  ansible.builtin.service:
+    name: nftables
+    enabled: true
+    state: started
+
+- name: Fail2ban for SSH
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/jail.d/sshd.local
+    content: |
+      [sshd]
+      enabled = true
+      backend = systemd
+      maxretry = 5
+      findtime = 10m
+      bantime = 1h
+    mode: "0644"
+  notify: Restart fail2ban
+
+- name: Persistent journal
+  ansible.builtin.file:
+    path: /var/log/journal
+    state: directory
+    mode: "2755"
+  notify: Restart journald
+
+- name: Restrictive permissions on shadow files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    mode: "0640"
+  loop: [/etc/shadow, /etc/gshadow]

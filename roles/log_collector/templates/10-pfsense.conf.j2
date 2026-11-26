@@ -1,0 +1,10 @@
+# Managed by Ansible (homelab-as-code): pfSense firewall logs -> /var/log/pfsense/filterlog.log
+module(load="imudp")
+input(type="imudp" port="514" ruleset="pfsense")
+ruleset(name="pfsense") {
+  if $programname == "filterlog" then {
+    action(type="omfile" file="/var/log/pfsense/filterlog.log")
+  } else {
+    action(type="omfile" file="/var/log/pfsense/other.log")
+  }
+}

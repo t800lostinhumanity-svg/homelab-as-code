@@ -1,0 +1,11 @@
+# Copy to hosts.ini and adapt to your lab
+[linux_servers]
+zabbix01   ansible_host=10.0.30.10
+srv-files  ansible_host=10.0.10.20
+
+[log_collector]
+zabbix01
+
+[all:vars]
+ansible_user=admin
+ansible_become=true

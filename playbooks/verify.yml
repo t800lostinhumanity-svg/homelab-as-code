@@ -1,0 +1,21 @@
+# Runs linux-hardening-check on every server; fails below lhc_min_score (default 90)
+- name: Verify hardening with linux-hardening-check
+  hosts: linux_servers
+  become: true
+  tasks:
+    - name: Get linux-hardening-check
+      ansible.builtin.git:
+        repo: https://github.com/t800lostinhumanity-svg/linux-hardening-check.git
+        dest: /opt/linux-hardening-check
+        version: main
+
+    - name: Run the audit
+      ansible.builtin.command:
+        cmd: "python3 -m lhc --fail-under {{ lhc_min_score | default(90) }} -o /root/hardening-report.md"
+        chdir: /opt/linux-hardening-check
+      register: lhc
+      changed_when: false
+
+    - name: Show the score
+      ansible.builtin.debug:
+        msg: "{{ lhc.stdout_lines | last }}"

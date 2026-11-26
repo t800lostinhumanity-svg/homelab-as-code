@@ -1,0 +1,57 @@
+- name: Install rsyslog, git and Python
+  ansible.builtin.apt:
+    name: [rsyslog, git, python3]
+    state: present
+
+- name: Folder for pfSense logs
+  ansible.builtin.file:
+    path: /var/log/pfsense
+    state: directory
+    owner: root
+    group: adm
+    mode: "0750"
+
+- name: Receive pfSense logs over UDP 514
+  ansible.builtin.template:
+    src: 10-pfsense.conf.j2
+    dest: /etc/rsyslog.d/10-pfsense.conf
+    mode: "0644"
+  notify: Restart rsyslog
+
+- name: Rotate pfSense logs daily, keep 30 days
+  ansible.builtin.copy:
+    dest: /etc/logrotate.d/pfsense
+    content: |
+      /var/log/pfsense/*.log {
+          daily
+          rotate 30
+          compress
+          delaycompress
+          missingok
+          notifempty
+          postrotate
+              /usr/lib/rsyslog/rsyslog-rotate
+          endscript
+      }
+    mode: "0644"
+
+- name: Get Log Sentinel
+  ansible.builtin.git:
+    repo: "{{ log_collector_sentinel_repo }}"
+    dest: "{{ log_collector_sentinel_dir }}"
+    version: main
+
+- name: Reports folder
+  ansible.builtin.file:
+    path: "{{ log_collector_sentinel_reports }}"
+    state: directory
+    mode: "0750"
+
+- name: Run Log Sentinel every hour
+  ansible.builtin.cron:
+    name: log-sentinel
+    minute: "7"
+    job: >-
+      cd {{ log_collector_sentinel_dir }} && python3 -m sentinel /var/log/pfsense/filterlog.log /var/log/auth.log
+      -o {{ log_collector_sentinel_reports }}/latest.md --json {{ log_collector_sentinel_reports }}/latest.json --fail-on critical
+      || logger -t log-sentinel "CRITICAL finding - see {{ log_collector_sentinel_reports }}/latest.md"
